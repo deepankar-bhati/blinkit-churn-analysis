@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a74a37ca6935aa01d597",
+  "position": {
+    "x": 10,
+    "y": 10,
+    "z": 0,
+    "height": 70,
+    "width": 625,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "tenure_cliff_band"
+                }
+              },
+              "queryRef": "fact_customers.tenure_cliff_band",
+              "nativeQueryRef": "tenure_cliff_band",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "ba369cf34e4a555b0009",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "tenure_cliff_band"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

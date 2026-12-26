@@ -1,0 +1,419 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "00b0ce442b9675410163",
+  "position": {
+    "x": 10,
+    "y": 350,
+    "z": 2,
+    "height": 320,
+    "width": 1260,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "UserID"
+                }
+              },
+              "queryRef": "CountNonNull(fact_customers.UserID)",
+              "nativeQueryRef": "UserID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "risk_tier"
+                }
+              },
+              "queryRef": "fact_customers.risk_tier",
+              "nativeQueryRef": "risk_tier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "risk_tier_reason"
+                }
+              },
+              "queryRef": "fact_customers.risk_tier_reason",
+              "nativeQueryRef": "risk_tier_reason"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "TotalExpenditure"
+                }
+              },
+              "queryRef": "Sum(fact_customers.TotalExpenditure)",
+              "nativeQueryRef": "TotalExpenditure"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "BillingDelay"
+                }
+              },
+              "queryRef": "Sum(fact_customers.BillingDelay)",
+              "nativeQueryRef": "BillingDelay"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "SupportCalls"
+                }
+              },
+              "queryRef": "Sum(fact_customers.SupportCalls)",
+              "nativeQueryRef": "SupportCalls"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "ServiceUsageRate"
+                }
+              },
+              "queryRef": "Sum(fact_customers.ServiceUsageRate)",
+              "nativeQueryRef": "ServiceUsageRate"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_customers"
+                    }
+                  },
+                  "Property": "Tenure"
+                }
+              },
+              "queryRef": "Sum(fact_customers.Tenure)",
+              "nativeQueryRef": "Tenure"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_customers"
+                  }
+                },
+                "Property": "risk_tier"
+              }
+            },
+            "direction": "Ascending"
+          },
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_customers"
+                  }
+                },
+                "Property": "TotalExpenditure"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Who to contact first: at-risk customers in the top 10% by spend'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "284b5538c022e14e4511",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "risk_tier"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "f",
+              "Entity": "fact_customers",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "f"
+                          }
+                        },
+                        "Property": "risk_tier"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Critical'"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'High'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "519d91306d0a2e7a721e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "risk_tier_reason"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "447f98aa907120b869ca",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "UserID"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "faf23192302a80e070da",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "TotalExpenditure"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "28b18c5085080aba9171",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "BillingDelay"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a7533e06b3bc05c4a37d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "SupportCalls"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "7c0c7df9c0d0be70c499",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "ServiceUsageRate"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "56a7c9f5bc350d99704b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "Tenure"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "8e1cdd66ee3aa9721b81",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_customers"
+              }
+            },
+            "Property": "spend_decile"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "f",
+              "Entity": "fact_customers",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "f"
+                          }
+                        },
+                        "Property": "spend_decile"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "1L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

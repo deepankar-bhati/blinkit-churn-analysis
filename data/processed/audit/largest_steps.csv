@@ -1,0 +1,7 @@
+column,from_value,to_value,churn_rate_from_pct,churn_rate_to_pct,step_pp,step_z,customers_from,customers_to,adjacent_comparisons,next_largest_abs_z
+BillingDelay,15,16,9.78,57.5042,47.7242,15.3,409,593,30,7.48
+SupportCalls,4,5,31.6475,60.0953,28.4478,15.43,1305,1679,10,4.62
+ServiceUsageRate,5,6,60.6667,44.227,-16.4397,-5.47,600,511,29,3.85
+Tenure,23,24,30.4933,54.4444,23.9511,5.34,223,270,59,2.38
+CustomerAge,42,43,38.7812,49.3506,10.5694,2.75,361,308,47,2.57
+RecentActivity,11,12,43.7023,50.2857,6.5834,2.14,524,525,29,1.96

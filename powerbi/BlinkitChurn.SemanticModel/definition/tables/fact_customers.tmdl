@@ -1,0 +1,356 @@
+table fact_customers
+	lineageTag: 0d4c6a4f-675b-40ea-bf10-8959f2528863
+
+	column UserID
+		dataType: int64
+		formatString: 0
+		lineageTag: 28f1c29d-5d43-4222-ba15-dfb32ca7649f
+		summarizeBy: count
+		sourceColumn: UserID
+
+		annotation SummarizationSetBy = Automatic
+
+	column plan_key
+		dataType: int64
+		formatString: 0
+		lineageTag: d2d2925f-06a6-482d-970a-eb91f413ecd7
+		summarizeBy: none
+		sourceColumn: plan_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerAge
+		dataType: int64
+		formatString: 0
+		lineageTag: 4b7c0b05-d091-455b-b7a2-717f7d30d808
+		summarizeBy: sum
+		sourceColumn: CustomerAge
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sex
+		dataType: string
+		lineageTag: d3181878-4b24-430e-8f99-9fb96be1fa5d
+		summarizeBy: none
+		sourceColumn: Sex
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tenure
+		dataType: int64
+		formatString: 0
+		lineageTag: a7a40c90-c838-41c2-84ec-249ea4cdcc83
+		summarizeBy: sum
+		sourceColumn: Tenure
+
+		annotation SummarizationSetBy = Automatic
+
+	column ServiceUsageRate
+		dataType: int64
+		formatString: 0
+		lineageTag: 3795ae00-e7f8-4086-8ba3-9dead171e167
+		summarizeBy: sum
+		sourceColumn: ServiceUsageRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column SupportCalls
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e5b4880-ae3e-4d97-a4a4-bd311994bae9
+		summarizeBy: sum
+		sourceColumn: SupportCalls
+
+		annotation SummarizationSetBy = Automatic
+
+	column BillingDelay
+		dataType: int64
+		formatString: 0
+		lineageTag: 79f11a01-3b10-4281-b76c-2565de15db72
+		summarizeBy: sum
+		sourceColumn: BillingDelay
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalExpenditure
+		dataType: int64
+		formatString: 0
+		lineageTag: f6a9f86a-7782-45fd-b7d5-32c537851656
+		summarizeBy: sum
+		sourceColumn: TotalExpenditure
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecentActivity
+		dataType: int64
+		formatString: 0
+		lineageTag: f73e5078-76b7-4fbb-9cb5-c755efaee113
+		summarizeBy: sum
+		sourceColumn: RecentActivity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Churn
+		dataType: int64
+		formatString: 0
+		lineageTag: 5eebd865-6999-448e-9e8c-c37f9c5381dd
+		summarizeBy: sum
+		sourceColumn: Churn
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_band
+		dataType: string
+		lineageTag: 7e7961bd-46fb-4100-8590-306fa2b44eb8
+		summarizeBy: none
+		sourceColumn: tenure_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_cliff_band
+		dataType: string
+		lineageTag: 93412a9d-3e64-451a-8fd1-8f44f69c59cc
+		summarizeBy: none
+		sourceColumn: tenure_cliff_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_band
+		dataType: string
+		lineageTag: 046a5389-fab8-4a14-b69b-a9b548def151
+		summarizeBy: none
+		sourceColumn: delay_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column support_band
+		dataType: string
+		lineageTag: 48e62a35-8abc-4717-a6ac-98f43cecafb5
+		summarizeBy: none
+		sourceColumn: support_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band
+		dataType: string
+		lineageTag: e8ca913b-df64-47ae-bc32-1718ea09c7b9
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend_band
+		dataType: string
+		lineageTag: 965093f6-771b-49fb-92cd-3f51d7960fe2
+		summarizeBy: none
+		sourceColumn: spend_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend_decile
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c83cc21-f76d-4673-a73f-328870de9798
+		summarizeBy: sum
+		sourceColumn: spend_decile
+
+		annotation SummarizationSetBy = Automatic
+
+	column usage_pct
+		dataType: double
+		lineageTag: 151dac63-adfa-4a57-9499-35f7a2794a83
+		summarizeBy: sum
+		sourceColumn: usage_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column low_usage_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 60594d83-a756-4e17-9839-b843efe67d48
+		summarizeBy: sum
+		sourceColumn: low_usage_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_tier
+		dataType: string
+		lineageTag: 725f563e-ae26-4d18-bd11-2efcac6c815b
+		summarizeBy: none
+		sourceColumn: risk_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_tier_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 377adb5e-6bba-4b19-8280-a1efc3ed0196
+		summarizeBy: sum
+		sourceColumn: risk_tier_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_tier_reason
+		dataType: string
+		lineageTag: b470bb44-f1ac-4ae3-aed0-3d86ac56399e
+		summarizeBy: none
+		sourceColumn: risk_tier_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d10_and_u_lt6
+		dataType: int64
+		formatString: 0
+		lineageTag: aa42b099-bba5-4ac0-87d8-e786aba1a307
+		summarizeBy: sum
+		sourceColumn: rule_d10_and_u_lt6
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d10_and_u_le6
+		dataType: int64
+		formatString: 0
+		lineageTag: 60b4b23c-182c-41c1-a0c3-9cb7e17ed509
+		summarizeBy: sum
+		sourceColumn: rule_d10_and_u_le6
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d10_or_u_lt6
+		dataType: int64
+		formatString: 0
+		lineageTag: b9bf668a-de5a-493b-9ff1-e44b54cf24e1
+		summarizeBy: sum
+		sourceColumn: rule_d10_or_u_lt6
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d10_or_u_le6
+		dataType: int64
+		formatString: 0
+		lineageTag: 97d25ce5-0c6f-43aa-8140-1aba21ccf1ea
+		summarizeBy: sum
+		sourceColumn: rule_d10_or_u_le6
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d_gt10
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d56f5a8-ca60-4213-946f-7538cfd4abda
+		summarizeBy: sum
+		sourceColumn: rule_d_gt10
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d_11_15
+		dataType: int64
+		formatString: 0
+		lineageTag: 7431c73e-1f94-48a3-bc52-80c5ea1dd4f0
+		summarizeBy: sum
+		sourceColumn: rule_d_11_15
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_t_gt20
+		dataType: int64
+		formatString: 0
+		lineageTag: b4ea5de4-5852-486f-83c7-0bf26db603b1
+		summarizeBy: sum
+		sourceColumn: rule_t_gt20
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d_gt15
+		dataType: int64
+		formatString: 0
+		lineageTag: 07e1b73f-4356-44ea-99fb-7cb7289ce77c
+		summarizeBy: sum
+		sourceColumn: rule_d_gt15
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d_gt20
+		dataType: int64
+		formatString: 0
+		lineageTag: 86b7a04f-4989-4ca2-abe9-11a03fb2ae40
+		summarizeBy: sum
+		sourceColumn: rule_d_gt20
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d_gt15_or_u_lt6
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b3fa6df-50b2-4a10-a80c-bc777c676090
+		summarizeBy: sum
+		sourceColumn: rule_d_gt15_or_u_lt6
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_d_gt15_and_s_ge5
+		dataType: int64
+		formatString: 0
+		lineageTag: a287cd1a-2c74-432f-8fb7-1b34de7317a1
+		summarizeBy: sum
+		sourceColumn: rule_d_gt15_and_s_ge5
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_u_lt6
+		dataType: int64
+		formatString: 0
+		lineageTag: d11a87f6-0ac2-4c57-b875-02ac338eccc5
+		summarizeBy: sum
+		sourceColumn: rule_u_lt6
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_s_ge5
+		dataType: int64
+		formatString: 0
+		lineageTag: c90653e3-2aea-4a25-866b-698a057cbf5f
+		summarizeBy: sum
+		sourceColumn: rule_s_ge5
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_t_ge24
+		dataType: int64
+		formatString: 0
+		lineageTag: 28df7d7c-89dc-4502-abd8-3813864b8ca0
+		summarizeBy: sum
+		sourceColumn: rule_t_ge24
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_customers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"UserID", Int64.Type}, {"plan_key", Int64.Type}, {"CustomerAge", Int64.Type},
+				        {"Sex", type text}, {"Tenure", Int64.Type}, {"ServiceUsageRate", Int64.Type},
+				        {"SupportCalls", Int64.Type}, {"BillingDelay", Int64.Type}, {"TotalExpenditure", Int64.Type},
+				        {"RecentActivity", Int64.Type}, {"Churn", Int64.Type}, {"tenure_band", type text},
+				        {"tenure_cliff_band", type text}, {"delay_band", type text}, {"support_band", type text},
+				        {"age_band", type text}, {"spend_band", type text}, {"spend_decile", Int64.Type},
+				        {"usage_pct", type number}, {"low_usage_flag", Int64.Type}, {"risk_tier", type text},
+				        {"risk_tier_rank", Int64.Type}, {"risk_tier_reason", type text}, {"rule_d10_and_u_lt6", Int64.Type},
+				        {"rule_d10_and_u_le6", Int64.Type}, {"rule_d10_or_u_lt6", Int64.Type}, {"rule_d10_or_u_le6", Int64.Type},
+				        {"rule_d_gt10", Int64.Type}, {"rule_d_11_15", Int64.Type}, {"rule_t_gt20", Int64.Type},
+				        {"rule_d_gt15", Int64.Type}, {"rule_d_gt20", Int64.Type}, {"rule_d_gt15_or_u_lt6", Int64.Type},
+				        {"rule_d_gt15_and_s_ge5", Int64.Type}, {"rule_u_lt6", Int64.Type}, {"rule_s_ge5", Int64.Type},
+				        {"rule_t_ge24", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

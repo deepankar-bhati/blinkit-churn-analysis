@@ -1,0 +1,100 @@
+table interaction_matrix
+	lineageTag: a8cebe7d-a2c0-481f-86f0-a4b7a8fb4d4d
+
+	column delay_band
+		dataType: string
+		lineageTag: c3aebf27-576f-4946-b0d7-c7c2ba15c6a0
+		summarizeBy: none
+		sourceColumn: delay_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column support_band
+		dataType: string
+		lineageTag: 0a2b150e-5cd2-4f7f-aa26-db67524521d1
+		summarizeBy: none
+		sourceColumn: support_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column low_usage_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d24d779-5e5f-479a-9190-20b07ada6cfc
+		summarizeBy: sum
+		sourceColumn: low_usage_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column usage_group
+		dataType: string
+		lineageTag: 764a2871-a3f8-4824-8c56-6a302c92eac4
+		summarizeBy: none
+		sourceColumn: usage_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column customers
+		dataType: int64
+		formatString: 0
+		lineageTag: 8eee2268-a533-434e-b921-b3c4cbdbb353
+		summarizeBy: sum
+		sourceColumn: customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned
+		dataType: int64
+		formatString: 0
+		lineageTag: 94b152ef-1afa-4948-9a52-dae801019f8c
+		summarizeBy: sum
+		sourceColumn: churned
+
+		annotation SummarizationSetBy = Automatic
+
+	column churn_rate_pct
+		dataType: double
+		lineageTag: 784d885e-fcca-4e5e-98e2-0bcea530a0e8
+		summarizeBy: sum
+		sourceColumn: churn_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_spend
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e315438-1b7d-462f-8150-b1f8b826fb91
+		summarizeBy: sum
+		sourceColumn: total_spend
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_spend
+		dataType: int64
+		formatString: 0
+		lineageTag: fdff6f9b-b742-4e9e-bb0b-ee4dd2c73cf3
+		summarizeBy: sum
+		sourceColumn: churned_spend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition interaction_matrix = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\interaction_matrix.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"delay_band", type text}, {"support_band", type text}, {"low_usage_flag", Int64.Type},
+				        {"usage_group", type text}, {"customers", Int64.Type}, {"churned", Int64.Type},
+				        {"churn_rate_pct", type number}, {"total_spend", Int64.Type}, {"churned_spend", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

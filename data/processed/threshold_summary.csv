@@ -1,0 +1,15 @@
+rule_id,rule,family,sql_condition,flagged,flagged_pct,tp,fp,fn,tn,precision,recall,f1,accuracy,spend_flagged,churned_spend_captured,churned_spend_captured_pct,note
+d10_and_u_lt6,BillingDelay > 10 AND ServiceUsageRate < 6,Initial rule,BillingDelay > 10 AND ServiceUsageRate < 6,2185,13.5773,1562,623,6058,7850,0.7149,0.205,0.3186,0.5849,1175080,814713,20.5814,
+d10_and_u_le6,BillingDelay > 10 AND ServiceUsageRate <= 6,Initial rule,BillingDelay > 10 AND ServiceUsageRate <= 6,2561,15.9138,1788,773,5832,7700,0.6982,0.2346,0.3512,0.5896,1379145,934931,23.6184,
+d10_or_u_lt6,BillingDelay > 10 OR ServiceUsageRate < 6,Initial rule,(BillingDelay > 10 OR ServiceUsageRate < 6),12719,79.0344,7620,5099,0,3374,0.5991,1.0,0.7493,0.6832,6853536,3958486,100.0,
+d10_or_u_le6,BillingDelay > 10 OR ServiceUsageRate <= 6,Initial rule,(BillingDelay > 10 OR ServiceUsageRate <= 6),12854,79.8732,7620,5234,0,3239,0.5928,1.0,0.7444,0.6748,6930214,3958486,100.0,
+d_gt10,BillingDelay > 10,Initial rule,BillingDelay > 10,11790,73.2617,7199,4591,421,3882,0.6106,0.9448,0.7418,0.6886,6362771,3749441,94.7191,
+d_11_15,BillingDelay BETWEEN 11 AND 15,False-positive zone,BillingDelay BETWEEN 11 AND 15,2053,12.7571,195,1858,7425,6615,0.095,0.0256,0.0403,0.4232,1116369,100645,2.5425,Flagged by > 10 but not by > 15
+t_gt20,Tenure > 20,Initial rule,Tenure > 20,11460,71.2111,6235,5225,1385,3248,0.5441,0.8182,0.6536,0.5893,6233200,3311785,83.6629,
+d_gt15,BillingDelay > 15,Churn-jump rule,BillingDelay > 15,9737,60.5046,7004,2733,616,5740,0.7193,0.9192,0.8071,0.7919,5246402,3648796,92.1766,
+d_gt20,BillingDelay > 20,Churn-jump rule,BillingDelay > 20,6862,42.6397,5305,1557,2315,6916,0.7731,0.6962,0.7326,0.7594,3660523,2710755,68.4796,
+d_gt15_or_u_lt6,BillingDelay > 15 OR ServiceUsageRate < 6,Churn-jump rule,(BillingDelay > 15 OR ServiceUsageRate < 6),11107,69.0176,7620,3487,0,4986,0.6861,1.0,0.8138,0.7833,5965315,3958486,100.0,"Identical to risk_tier IN (Critical, High)"
+d_gt15_and_s_ge5,BillingDelay > 15 AND SupportCalls >= 5,Churn-jump rule,BillingDelay > 15 AND SupportCalls >= 5,6404,39.7937,5598,806,2022,7667,0.8741,0.7346,0.7983,0.8243,3505737,3034508,76.6583,Identical to risk_tier = Critical
+u_lt6,ServiceUsageRate < 6,Churn-jump rule,ServiceUsageRate < 6,3114,19.35,1983,1131,5637,7342,0.6368,0.2602,0.3695,0.5794,1665845,1023758,25.8624,
+s_ge5,SupportCalls >= 5,Churn-jump rule,SupportCalls >= 5,9925,61.6728,6073,3852,1547,4621,0.6119,0.797,0.6923,0.6645,5431821,3283989,82.9607,
+t_ge24,Tenure >= 24,Churn-jump rule,Tenure >= 24,10793,67.0664,6041,4752,1579,3721,0.5597,0.7928,0.6562,0.6066,5873860,3225290,81.4779,

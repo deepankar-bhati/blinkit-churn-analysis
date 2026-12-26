@@ -1,0 +1,5 @@
+model,n_features,fold_1,fold_2,fold_3,fold_4,fold_5,mean_auc,sd_auc,pooled_oof_auc,evaluation
+full (7 numeric + 3 categorical),10,0.9089,0.9122,0.9033,0.9128,0.9006,0.9076,0.0054,0.9075,"5-fold stratified CV, out-of-fold"
+"flags-4 (delay>15, support>=5, usage<6, tenure>=24)",4,0.9241,0.918,0.9168,0.9192,0.9145,0.9185,0.0035,0.9179,"5-fold stratified CV, out-of-fold"
+flags-5 (flags-4 + delay>20),5,0.939,0.9361,0.9255,0.9403,0.9327,0.9347,0.0059,0.934,"5-fold stratified CV, out-of-fold"
+risk_tier rank (unfitted rubric),3,,,,,,0.8978,,,in-sample; no parameters fitted

@@ -1,0 +1,7 @@
+expression DataFolder = "C:\dev\Blinkit Churn\data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6390018d-8382-4321-9315-39ff9b69816a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

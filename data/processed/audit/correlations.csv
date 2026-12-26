@@ -1,0 +1,16 @@
+feature,kind,pearson_r
+BillingDelay,numeric,0.5668
+SupportCalls,numeric,0.3082
+Tenure,numeric,0.196
+Sex=Male,indicator,-0.1539
+Sex=Female,indicator,0.1539
+ServiceUsageRate,numeric,-0.1026
+TotalExpenditure,numeric,-0.0825
+CustomerAge,numeric,0.0713
+AgreementDuration=Monthly,indicator,0.0556
+AgreementDuration=Quarterly,indicator,-0.0473
+PlanType=Premium,indicator,-0.0155
+AgreementDuration=Annual,indicator,-0.0086
+PlanType=Standard,indicator,0.0079
+PlanType=Basic,indicator,0.0076
+RecentActivity,numeric,-0.0028

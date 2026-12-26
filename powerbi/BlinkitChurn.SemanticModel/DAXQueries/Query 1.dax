@@ -1,0 +1,90 @@
+// Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
+// Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+// Power BI measures and self-check for the Blinkit churn report.
+// Measures: docs/powerbi_spec.md section 4. Expected values: data/processed/audit/kpi_checksums.csv.
+// 1. In Power BI Desktop, load the tables first (powerbi/power_query.md) and create an empty
+//    table named _Measures (Home > Enter data).
+// 2. Open DAX query view, paste this whole file and click Run. Every row should say PASS.
+// 3. Click "Update model with changes" to add all 20 measures to the model.
+
+DEFINE
+    /// Display folder: Core. Format: #,0. Expected unfiltered: 16,093
+    MEASURE '_Measures'[Customers] = COUNTROWS ( fact_customers )
+    /// Display folder: Core. Format: #,0. Expected unfiltered: 7,620
+    MEASURE '_Measures'[Churned Customers] = SUM ( fact_customers[Churn] )
+    /// Display folder: Core. Format: 0.00%. Expected unfiltered: 47.35%
+    MEASURE '_Measures'[Churn Rate %] = DIVIDE ( [Churned Customers], [Customers] )
+    /// Display folder: Core. Format: #,0.00. Expected unfiltered: 8,726,765.00
+    MEASURE '_Measures'[Total Spend] = SUM ( fact_customers[TotalExpenditure] )
+    /// Display folder: Core. Format: #,0.00. Expected unfiltered: 3,958,486.00
+    MEASURE '_Measures'[Churned Spend] = CALCULATE ( [Total Spend], fact_customers[Churn] = 1 )
+    /// Display folder: Core. Format: 0.00. Expected unfiltered: 50.31
+    MEASURE '_Measures'[Avg Usage %] = AVERAGE ( fact_customers[usage_pct] )
+    /// Display folder: Segments. Format: 0.00%. Expected unfiltered: 54.41%
+    MEASURE '_Measures'[Tenure > 20 Churn Rate %] = CALCULATE ( [Churn Rate %], fact_customers[Tenure] > 20 )
+    /// Display folder: Segments. Format: 0.00%. Expected unfiltered: 54.54%
+    MEASURE '_Measures'[Female Churn Rate %] = CALCULATE ( [Churn Rate %], fact_customers[Sex] = "Female" )
+    /// Display folder: Segments. Format: 0.00%. Expected unfiltered: 39.13%
+    MEASURE '_Measures'[Male Churn Rate %] = CALCULATE ( [Churn Rate %], fact_customers[Sex] = "Male" )
+    /// Display folder: Risk tiers. Format: #,0. Expected unfiltered: 6,404
+    MEASURE '_Measures'[Critical Customers] = CALCULATE ( [Customers], fact_customers[risk_tier] = "Critical" )
+    /// Display folder: Risk tiers. Format: 0.00%. Expected unfiltered: 87.41%
+    MEASURE '_Measures'[Critical Churn Rate %] = CALCULATE ( [Churn Rate %], fact_customers[risk_tier] = "Critical" )
+    /// Display folder: Risk tiers. Format: #,0.00. Expected unfiltered: 3,034,508.00
+    MEASURE '_Measures'[Critical Churned Spend] = CALCULATE ( [Churned Spend], fact_customers[risk_tier] = "Critical" )
+    /// Display folder: Risk tiers. Format: #,0. Expected unfiltered: 11,107
+    MEASURE '_Measures'[At-Risk Customers] = CALCULATE ( [Customers], fact_customers[risk_tier] IN { "Critical", "High" } )
+    /// Display folder: Risk tiers. Format: #,0.00. Expected unfiltered: 5,965,315.00
+    MEASURE '_Measures'[Spend at Risk] = CALCULATE ( [Total Spend], fact_customers[risk_tier] IN { "Critical", "High" } )
+    /// Display folder: Risk tiers. Format: 0.00%. Expected unfiltered: 100.00%
+    MEASURE '_Measures'[At-Risk Churn Recall %] = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[risk_tier] IN { "Critical", "High" } ), [Churned Customers] )
+    /// Display folder: Rules. Format: #,0. Expected unfiltered: 1,858
+    MEASURE '_Measures'[Delay 11-15 False Positives] = CALCULATE ( [Customers], fact_customers[delay_band] = "11-15d", fact_customers[Churn] = 0 )
+    /// Display folder: Rules. Format: 0.00%. Expected unfiltered: 71.49%
+    MEASURE '_Measures'[Initial Rule Precision %] = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d10_and_u_lt6] = 1 ), CALCULATE ( [Customers], fact_customers[rule_d10_and_u_lt6] = 1 ) )
+    /// Display folder: Rules. Format: 0.00%. Expected unfiltered: 20.50%
+    MEASURE '_Measures'[Initial Rule Recall %] = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d10_and_u_lt6] = 1 ), [Churned Customers] )
+    /// Display folder: Rules. Format: 0.00%. Expected unfiltered: 61.06%
+    MEASURE '_Measures'[Delay > 10 Precision %] = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d_gt10] = 1 ), CALCULATE ( [Customers], fact_customers[rule_d_gt10] = 1 ) )
+    /// Display folder: Rules. Format: 0.00%. Expected unfiltered: 71.93%
+    MEASURE '_Measures'[Delay > 15 Precision %] = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d_gt15] = 1 ), CALCULATE ( [Customers], fact_customers[rule_d_gt15] = 1 ) )
+
+EVALUATE
+SELECTCOLUMNS (
+    {
+        ( 1, "Customers", 1.0 * [Customers], 16093.0 ),
+        ( 2, "Churned Customers", 1.0 * [Churned Customers], 7620.0 ),
+        ( 3, "Churn Rate %", 100.0 * [Churn Rate %], 47.3498 ),
+        ( 4, "Total Spend", 1.0 * [Total Spend], 8726765.0 ),
+        ( 5, "Churned Spend", 1.0 * [Churned Spend], 3958486.0 ),
+        ( 6, "Avg Usage %", 1.0 * [Avg Usage %], 50.3095 ),
+        ( 7, "Tenure > 20 Churn Rate %", 100.0 * [Tenure > 20 Churn Rate %], 54.4066 ),
+        ( 8, "Female Churn Rate %", 100.0 * [Female Churn Rate %], 54.5359 ),
+        ( 9, "Male Churn Rate %", 100.0 * [Male Churn Rate %], 39.1287 ),
+        ( 10, "Critical Customers", 1.0 * [Critical Customers], 6404.0 ),
+        ( 11, "Critical Churn Rate %", 100.0 * [Critical Churn Rate %], 87.4141 ),
+        ( 12, "Critical Churned Spend", 1.0 * [Critical Churned Spend], 3034508.0 ),
+        ( 13, "At-Risk Customers", 1.0 * [At-Risk Customers], 11107.0 ),
+        ( 14, "Spend at Risk", 1.0 * [Spend at Risk], 5965315.0 ),
+        ( 15, "At-Risk Churn Recall %", 100.0 * [At-Risk Churn Recall %], 100.0 ),
+        ( 16, "Delay 11-15 False Positives", 1.0 * [Delay 11-15 False Positives], 1858.0 ),
+        ( 17, "Initial Rule Precision %", 100.0 * [Initial Rule Precision %], 71.4874 ),
+        ( 18, "Initial Rule Recall %", 100.0 * [Initial Rule Recall %], 20.4987 ),
+        ( 19, "Delay > 10 Precision %", 100.0 * [Delay > 10 Precision %], 61.0602 ),
+        ( 20, "Delay > 15 Precision %", 100.0 * [Delay > 15 Precision %], 71.9318 ),
+        ( 21, "Churn Rate % at BillingDelay = 15", 100.0 * CALCULATE ( [Churn Rate %], fact_customers[BillingDelay] = 15 ), 9.78 ),
+        ( 22, "Churn Rate % at BillingDelay = 16", 100.0 * CALCULATE ( [Churn Rate %], fact_customers[BillingDelay] = 16 ), 57.5042 ),
+        ( 23, "Churn Rate % at Tenure = 23", 100.0 * CALCULATE ( [Churn Rate %], fact_customers[Tenure] = 23 ), 30.4933 ),
+        ( 24, "Churn Rate % at Tenure = 24", 100.0 * CALCULATE ( [Churn Rate %], fact_customers[Tenure] = 24 ), 54.4444 ),
+        ( 25, "Customers at BillingDelay = 15", 1.0 * CALCULATE ( [Customers], fact_customers[BillingDelay] = 15 ), 409.0 ),
+        ( 26, "Customers at BillingDelay = 16", 1.0 * CALCULATE ( [Customers], fact_customers[BillingDelay] = 16 ), 593.0 ),
+        ( 27, "At-Risk Customers in spend decile 1", 1.0 * CALCULATE ( [At-Risk Customers], fact_customers[spend_decile] = 1 ), 1072.0 ),
+        ( 28, "Critical Customers in spend decile 1", 1.0 * CALCULATE ( [Critical Customers], fact_customers[spend_decile] = 1 ), 623.0 )
+    },
+    "#", [Value1],
+    "Check", [Value2],
+    "Actual", [Value3],
+    "Expected", [Value4],
+    "Result", IF ( ABS ( [Value3] - [Value4] ) < 0.001, "PASS", "FAIL" )
+)
+ORDER BY [#]

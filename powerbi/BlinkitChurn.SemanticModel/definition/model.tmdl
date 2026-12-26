@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DataFolder","fact_customers","dim_plan","dim_risk_tier","threshold_summary","interaction_matrix","_Measures"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table fact_customers
+ref table dim_plan
+ref table dim_risk_tier
+ref table threshold_summary
+ref table interaction_matrix
+ref table _Measures
+
+ref cultureInfo en-US
+

@@ -1,0 +1,22 @@
+model,feature,coef_mean,coef_sd_across_folds,odds_ratio,abs_rank
+"flags-4 (delay>15, support>=5, usage<6, tenure>=24)",rule_d_gt15,2.0646,0.0061,7.8818,1
+"flags-4 (delay>15, support>=5, usage<6, tenure>=24)",rule_s_ge5,1.0793,0.0128,2.9426,2
+"flags-4 (delay>15, support>=5, usage<6, tenure>=24)",rule_u_lt6,0.8998,0.022,2.4591,3
+"flags-4 (delay>15, support>=5, usage<6, tenure>=24)",rule_t_ge24,0.7097,0.0234,2.0333,4
+flags-5 (flags-4 + delay>20),rule_d_gt15,1.6112,0.007,5.0087,1
+flags-5 (flags-4 + delay>20),rule_s_ge5,1.2166,0.0167,3.3756,2
+flags-5 (flags-4 + delay>20),rule_u_lt6,0.9645,0.0229,2.6234,3
+flags-5 (flags-4 + delay>20),rule_d_gt20,0.8139,0.02,2.2566,4
+flags-5 (flags-4 + delay>20),rule_t_ge24,0.7877,0.0228,2.1982,5
+full (7 numeric + 3 categorical),BillingDelay,1.9599,0.019,7.0989,1
+full (7 numeric + 3 categorical),Sex_Male,-1.1121,0.0193,0.3289,2
+full (7 numeric + 3 categorical),SupportCalls,1.0558,0.0101,2.8744,3
+full (7 numeric + 3 categorical),Tenure,0.5897,0.013,1.8035,4
+full (7 numeric + 3 categorical),ServiceUsageRate,-0.5197,0.0104,0.5947,5
+full (7 numeric + 3 categorical),AgreementDuration_Quarterly,-0.4672,0.0275,0.6267,6
+full (7 numeric + 3 categorical),CustomerAge,0.2942,0.0151,1.342,7
+full (7 numeric + 3 categorical),TotalExpenditure,-0.2827,0.0154,0.7537,8
+full (7 numeric + 3 categorical),AgreementDuration_Annual,-0.261,0.0313,0.7703,9
+full (7 numeric + 3 categorical),PlanType_Premium,-0.1264,0.0323,0.8812,10
+full (7 numeric + 3 categorical),RecentActivity,-0.0136,0.0072,0.9865,11
+full (7 numeric + 3 categorical),PlanType_Standard,-0.0079,0.0403,0.9921,12

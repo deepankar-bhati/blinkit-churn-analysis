@@ -1,0 +1,132 @@
+table _Measures
+	lineageTag: 4887c3a1-d607-47a1-8646-acb573e82b82
+
+	/// Display folder: Core. Format: #,0. Expected unfiltered: 16,093
+	measure Customers = COUNTROWS ( fact_customers )
+		formatString: 0
+		lineageTag: ef7836a0-d2cb-4d8c-9962-1cb635e64e76
+
+	/// Display folder: Core. Format: #,0. Expected unfiltered: 7,620
+	measure 'Churned Customers' = SUM ( fact_customers[Churn] )
+		formatString: 0
+		lineageTag: becdce05-b9c9-410d-99b7-eca3fe5c9a87
+
+	/// Display folder: Core. Format: 0.00%. Expected unfiltered: 47.35%
+	measure 'Churn Rate %' = DIVIDE ( [Churned Customers], [Customers] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ad256ba5-d57c-43ec-98cf-2a42b3072641
+
+	/// Display folder: Core. Format: #,0.00. Expected unfiltered: 8,726,765.00
+	measure 'Total Spend' = SUM ( fact_customers[TotalExpenditure] )
+		formatString: 0
+		lineageTag: 94e220c8-a3e1-4f16-ab64-c4566e0753d8
+
+	/// Display folder: Core. Format: #,0.00. Expected unfiltered: 3,958,486.00
+	measure 'Churned Spend' = CALCULATE ( [Total Spend], fact_customers[Churn] = 1 )
+		formatString: 0
+		lineageTag: a2f02973-398e-4c56-b15e-9eecce4245fc
+
+	/// Display folder: Core. Format: 0.00. Expected unfiltered: 50.31
+	measure 'Avg Usage %' = AVERAGE ( fact_customers[usage_pct] )
+		lineageTag: ff344023-3f58-4ef3-97ab-73d1c3190797
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Segments. Format: 0.00%. Expected unfiltered: 54.41%
+	measure 'Tenure > 20 Churn Rate %' = CALCULATE ( [Churn Rate %], fact_customers[Tenure] > 20 )
+		lineageTag: 52a11401-a8b0-42fb-83ea-236edbe39863
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Segments. Format: 0.00%. Expected unfiltered: 54.54%
+	measure 'Female Churn Rate %' = CALCULATE ( [Churn Rate %], fact_customers[Sex] = "Female" )
+		lineageTag: 2ed5d33f-338c-4312-b0df-56fcb2af7a85
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Segments. Format: 0.00%. Expected unfiltered: 39.13%
+	measure 'Male Churn Rate %' = CALCULATE ( [Churn Rate %], fact_customers[Sex] = "Male" )
+		lineageTag: 82cd3405-e79a-4e92-b785-18391f9dfc29
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Risk tiers. Format: #,0. Expected unfiltered: 6,404
+	measure 'Critical Customers' = CALCULATE ( [Customers], fact_customers[risk_tier] = "Critical" )
+		formatString: 0
+		lineageTag: 4add181e-ba3b-450f-9a05-c1cac46e6e1d
+
+	/// Display folder: Risk tiers. Format: 0.00%. Expected unfiltered: 87.41%
+	measure 'Critical Churn Rate %' = CALCULATE ( [Churn Rate %], fact_customers[risk_tier] = "Critical" )
+		lineageTag: 349a4b6f-3387-4d0a-89fc-dd8477f2df4d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Risk tiers. Format: #,0.00. Expected unfiltered: 3,034,508.00
+	measure 'Critical Churned Spend' = CALCULATE ( [Churned Spend], fact_customers[risk_tier] = "Critical" )
+		formatString: 0
+		lineageTag: cacd16ba-59ea-4f6a-a3d3-0ab32ba5e34d
+
+	/// Display folder: Risk tiers. Format: #,0. Expected unfiltered: 11,107
+	measure 'At-Risk Customers' = CALCULATE ( [Customers], fact_customers[risk_tier] IN { "Critical", "High" } )
+		formatString: 0
+		lineageTag: 1f18430f-aab5-4192-995c-1bc55af80524
+
+	/// Display folder: Risk tiers. Format: #,0.00. Expected unfiltered: 5,965,315.00
+	measure 'Spend at Risk' = CALCULATE ( [Total Spend], fact_customers[risk_tier] IN { "Critical", "High" } )
+		formatString: 0
+		lineageTag: 2c7ef66b-23c3-4eb4-9279-aa55ff582f3f
+
+	/// Display folder: Risk tiers. Format: 0.00%. Expected unfiltered: 100.00%
+	measure 'At-Risk Churn Recall %' = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[risk_tier] IN { "Critical", "High" } ), [Churned Customers] )
+		lineageTag: 090bcfa7-77f4-4244-b111-3116c25dda2f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Rules. Format: #,0. Expected unfiltered: 1,858
+	measure 'Delay 11-15 False Positives' = CALCULATE ( [Customers], fact_customers[delay_band] = "11-15d", fact_customers[Churn] = 0 )
+		formatString: 0
+		lineageTag: da486404-8e4b-4cec-9ff0-fe03c2a555e3
+
+	/// Display folder: Rules. Format: 0.00%. Expected unfiltered: 71.49%
+	measure 'Initial Rule Precision %' = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d10_and_u_lt6] = 1 ), CALCULATE ( [Customers], fact_customers[rule_d10_and_u_lt6] = 1 ) )
+		lineageTag: 556ee0d6-dfa0-481f-8ef2-0f2dd5d193b0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Rules. Format: 0.00%. Expected unfiltered: 20.50%
+	measure 'Initial Rule Recall %' = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d10_and_u_lt6] = 1 ), [Churned Customers] )
+		lineageTag: 77167683-5e1c-4342-9468-2df0c41961b4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Rules. Format: 0.00%. Expected unfiltered: 61.06%
+	measure 'Delay > 10 Precision %' = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d_gt10] = 1 ), CALCULATE ( [Customers], fact_customers[rule_d_gt10] = 1 ) )
+		lineageTag: 4fc675b9-b468-4ed0-bc13-b43057a4a23d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Display folder: Rules. Format: 0.00%. Expected unfiltered: 71.93%
+	measure 'Delay > 15 Precision %' = DIVIDE ( CALCULATE ( [Churned Customers], fact_customers[rule_d_gt15] = 1 ), CALCULATE ( [Customers], fact_customers[rule_d_gt15] = 1 ) )
+		lineageTag: bc7ba6f3-79d5-4c25-978f-8507a4ac8f8c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column1
+		dataType: string
+		lineageTag: 502d88fa-3fb7-4e91-959d-290786fd469b
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

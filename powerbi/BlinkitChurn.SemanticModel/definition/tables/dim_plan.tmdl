@@ -1,0 +1,74 @@
+table dim_plan
+	lineageTag: 4e31af0a-ef44-4b3b-9108-20237d1609a9
+
+	column plan_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0dea669f-46d2-421b-9421-e515037d8982
+		summarizeBy: none
+		sourceColumn: plan_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlanType
+		dataType: string
+		lineageTag: a6b54f0d-a49f-4d88-af54-4f0a3506b3a4
+		summarizeBy: none
+		sourceColumn: PlanType
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgreementDuration
+		dataType: string
+		lineageTag: 28637112-e019-4238-b7a9-bf4015a2cf01
+		summarizeBy: none
+		sourceColumn: AgreementDuration
+
+		annotation SummarizationSetBy = Automatic
+
+	column plan_label
+		dataType: string
+		lineageTag: ac047342-97c4-4cc7-bcd5-e9111bfe2d22
+		summarizeBy: none
+		sourceColumn: plan_label
+		sortByColumn: plan_key
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column plan_type_order
+		dataType: int64
+		formatString: 0
+		lineageTag: e42e1086-602f-44ae-a285-7e0a36908cf2
+		summarizeBy: none
+		sourceColumn: plan_type_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column agreement_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 9db2bea5-de33-4df7-99d2-26ae18ae0d4a
+		summarizeBy: none
+		sourceColumn: agreement_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_plan = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_plan.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"plan_key", Int64.Type}, {"PlanType", type text}, {"AgreementDuration", type text},
+				        {"plan_label", type text}, {"plan_type_order", Int64.Type}, {"agreement_order", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,21 @@
+measure,expected_value,expected_display,unit
+Customers,16093.0,"16,093",count
+Churned Customers,7620.0,"7,620",count
+Churn Rate %,47.3498,47.35,%
+Total Spend,8726765.0,"8,726,765.00",currency units
+Churned Spend,3958486.0,"3,958,486.00",currency units
+Avg Usage %,50.3095,50.31,% of 30
+Tenure > 20 Churn Rate %,54.4066,54.41,%
+Female Churn Rate %,54.5359,54.54,%
+Male Churn Rate %,39.1287,39.13,%
+Critical Customers,6404.0,"6,404",count
+Critical Churn Rate %,87.4141,87.41,%
+Critical Churned Spend,3034508.0,"3,034,508.00",currency units
+At-Risk Customers (Critical+High),11107.0,"11,107",count
+Spend at Risk (Critical+High),5965315.0,"5,965,315.00",currency units
+At-Risk Churn Recall %,100.0,100.00,%
+Delay 11-15 False Positives,1858.0,"1,858",count
+Initial Rule (>10d AND usage<6) Precision %,71.4874,71.49,%
+Initial Rule (>10d AND usage<6) Recall %,20.4987,20.50,%
+Delay > 10 Precision %,61.0602,61.06,%
+Delay > 15 Precision %,71.9318,71.93,%

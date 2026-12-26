@@ -1,0 +1,5 @@
+risk_tier_rank,risk_tier,customers,churned,churn_rate_pct,total_spend,churned_spend,customers_pct,spend_pct,churned_spend_pct,definition,recommended_action
+1,Critical,6404,5598,87.4141,3505737,3034508,39.7937,40.1722,76.6583,Billing delay > 15d AND support calls >= 5,"Immediate human outreach: resolve billing, senior support, retention offer"
+2,High,4703,2022,42.9938,2459578,923978,29.2239,28.1843,23.3417,"Not Critical, and billing delay > 15d OR usage < 6 of 30",Targeted retention: billing follow-up or usage re-activation campaign
+3,Watch,1612,0,0.0,888221,0,10.0168,10.1781,0.0,Billing delay 11-15d with usage >= 6,Automated payment reminder only; no discount spend
+4,Low,3374,0,0.0,1873229,0,20.9656,21.4653,0.0,Billing delay <= 10d with usage >= 6,Business as usual

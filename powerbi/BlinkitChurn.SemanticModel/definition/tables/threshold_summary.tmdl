@@ -1,0 +1,187 @@
+table threshold_summary
+	lineageTag: c4635737-434d-4c35-9db4-79a8b89c24a9
+
+	column rule_id
+		dataType: string
+		lineageTag: 3b55dd8e-67d8-41f7-9ca7-01264cccf701
+		summarizeBy: none
+		sourceColumn: rule_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule
+		dataType: string
+		lineageTag: b16e7819-85c3-4ca2-bc26-03681e00dc53
+		summarizeBy: none
+		sourceColumn: rule
+
+		annotation SummarizationSetBy = Automatic
+
+	column family
+		dataType: string
+		lineageTag: 55716492-53cb-442a-8bb8-4fb6debbb668
+		summarizeBy: none
+		sourceColumn: family
+
+		annotation SummarizationSetBy = Automatic
+
+	column sql_condition
+		dataType: string
+		lineageTag: b90caf3e-be05-47f9-92a5-5ac236f14b02
+		summarizeBy: none
+		sourceColumn: sql_condition
+
+		annotation SummarizationSetBy = Automatic
+
+	column flagged
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c4042e8-a439-43d1-87b5-b410f209dc61
+		summarizeBy: sum
+		sourceColumn: flagged
+
+		annotation SummarizationSetBy = Automatic
+
+	column flagged_pct
+		dataType: double
+		lineageTag: 430d53a8-4327-4935-bc5c-fd36a334186d
+		summarizeBy: sum
+		sourceColumn: flagged_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tp
+		dataType: int64
+		formatString: 0
+		lineageTag: 47652395-26a2-4240-bccc-38f0ceeb639a
+		summarizeBy: sum
+		sourceColumn: tp
+
+		annotation SummarizationSetBy = Automatic
+
+	column fp
+		dataType: int64
+		formatString: 0
+		lineageTag: 681692df-d3c6-4565-ae57-f8769a1bb9eb
+		summarizeBy: sum
+		sourceColumn: fp
+
+		annotation SummarizationSetBy = Automatic
+
+	column fn
+		dataType: int64
+		formatString: 0
+		lineageTag: 2cffbac1-ecfc-4352-b0a9-df0c3d06fbb5
+		summarizeBy: sum
+		sourceColumn: fn
+
+		annotation SummarizationSetBy = Automatic
+
+	column tn
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e0c2f81-923e-4c9a-b16b-e8cd56de84e2
+		summarizeBy: sum
+		sourceColumn: tn
+
+		annotation SummarizationSetBy = Automatic
+
+	column precision
+		dataType: double
+		lineageTag: 4588f0ef-9d75-467d-9206-3da9575caf3e
+		summarizeBy: sum
+		sourceColumn: precision
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recall
+		dataType: double
+		lineageTag: 9f76fb8a-1332-4547-ad37-8cdc027814ae
+		summarizeBy: sum
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column f1
+		dataType: double
+		lineageTag: f61f8ad2-d181-4906-bfeb-f215700d8ca2
+		summarizeBy: sum
+		sourceColumn: f1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column accuracy
+		dataType: double
+		lineageTag: 61462d93-a9b0-41f2-83f0-87ac67bb78d6
+		summarizeBy: sum
+		sourceColumn: accuracy
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column spend_flagged
+		dataType: int64
+		formatString: 0
+		lineageTag: 07f6e7de-8ec4-4944-9a45-69e5fdf88151
+		summarizeBy: sum
+		sourceColumn: spend_flagged
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_spend_captured
+		dataType: int64
+		formatString: 0
+		lineageTag: 610458cf-d49c-4ecd-9d55-0e31fb059eba
+		summarizeBy: sum
+		sourceColumn: churned_spend_captured
+
+		annotation SummarizationSetBy = Automatic
+
+	column churned_spend_captured_pct
+		dataType: double
+		lineageTag: 5b0be589-3729-4ca9-877c-51e751e6f6aa
+		summarizeBy: sum
+		sourceColumn: churned_spend_captured_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column note
+		dataType: string
+		lineageTag: 70971d46-b0a3-4e02-a18a-e0851a2b85ca
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	partition threshold_summary = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\threshold_summary.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"rule_id", type text}, {"rule", type text}, {"family", type text},
+				        {"sql_condition", type text}, {"flagged", Int64.Type}, {"flagged_pct", type number},
+				        {"tp", Int64.Type}, {"fp", Int64.Type}, {"fn", Int64.Type},
+				        {"tn", Int64.Type}, {"precision", type number}, {"recall", type number},
+				        {"f1", type number}, {"accuracy", type number}, {"spend_flagged", Int64.Type},
+				        {"churned_spend_captured", Int64.Type}, {"churned_spend_captured_pct", type number}, {"note", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

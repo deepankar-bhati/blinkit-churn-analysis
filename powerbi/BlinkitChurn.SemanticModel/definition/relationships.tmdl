@@ -1,0 +1,8 @@
+relationship AutoDetected_fdd7956f-fdcd-42af-9db4-5f387ce5740b
+	fromColumn: fact_customers.plan_key
+	toColumn: dim_plan.plan_key
+
+relationship AutoDetected_09f0f84e-d719-4700-8071-3664e91a405d
+	fromColumn: fact_customers.risk_tier
+	toColumn: dim_risk_tier.risk_tier
+
