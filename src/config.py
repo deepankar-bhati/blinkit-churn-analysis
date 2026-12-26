@@ -134,7 +134,7 @@ RULE_NOTES = {
 
 # ----------------------------------------------------------------------- risk tier
 # (tier, rank, pandas expr or None for "everyone else", definition, recommended action)
-# Evaluated top-down; first match wins. Only the pre-specified cliffs are used.
+# Evaluated top-down; first match wins. Only the step cut points above are used.
 RISK_TIERS = [
     ("Critical", 1, _and(_D15, _S_GE5)[0],
      "Billing delay > 15d AND support calls >= 5",

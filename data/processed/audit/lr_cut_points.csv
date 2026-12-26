@@ -1,0 +1,21 @@
+fold,column,cut_picked,cut_used,same
+1,BillingDelay,16 and 21,16 and 21,True
+1,SupportCalls,5,5,True
+1,ServiceUsageRate,6,6,True
+1,Tenure,24,24,True
+2,BillingDelay,16 and 21,16 and 21,True
+2,SupportCalls,5,5,True
+2,ServiceUsageRate,6,6,True
+2,Tenure,24,24,True
+3,BillingDelay,16 and 21,16 and 21,True
+3,SupportCalls,5,5,True
+3,ServiceUsageRate,6,6,True
+3,Tenure,24,24,True
+4,BillingDelay,16 and 21,16 and 21,True
+4,SupportCalls,5,5,True
+4,ServiceUsageRate,6,6,True
+4,Tenure,24,24,True
+5,BillingDelay,16 and 21,16 and 21,True
+5,SupportCalls,5,5,True
+5,ServiceUsageRate,6,6,True
+5,Tenure,24,24,True

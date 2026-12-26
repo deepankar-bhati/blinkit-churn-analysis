@@ -1,12 +1,11 @@
 # Rule audit: Blinkit churn case (Strategy Storm 2025, Round 2)
 
 I took part in IIT Guwahati Strategy Storm 2025, and this document backs up my analysis of its
-Round 2 case. The first version made a set of claims and used a simple flagging rule. Here I
-test each one against the data and replace those that do not hold. Where the two differ, the values
-here are the correct ones.
+Round 2 case. My first version used a simple flagging rule and a few starting claims. Here I test
+each one against the data and replace those that do not hold.
 
-Every figure below is reproduced by `src/build_tables.py` and `src/modeling_audit.py` and
-checked in `tests/test_pipeline.py`. Source tables are in `data/processed/` and
+The figures come from `src/build_tables.py` and `src/modeling_audit.py`, and
+`tests/test_pipeline.py` checks every exported table against a fresh build. Source tables are in `data/processed/` and
 `data/processed/audit/`; the model figures are in [`model_audit.md`](model_audit.md).
 
 ## 1. Data provenance
@@ -25,18 +24,14 @@ checked in `tests/test_pipeline.py`. Source tables are in `data/processed/` and
 
 | # | Initial claim | Verdict | Evidence (one line) |
 |---|---|---|---|
-| 1a | "14,000+ ... customers" | **Nuanced** | The file has 16,093 rows. "14,000+" is a true lower bound but understates the count by 2,093. |
-| 1b | "... Blinkit customers" | **Unsupported** | The case dataset the organisers provided is synthetic, so this repo calls its rows "customer records". |
-| 2 | "Churn risk peaking at 54% among mid-tenure users" | **Nuanced** | 54% is real (`Tenure > 20`: 54.41%; month 24: 54.44%), but churn steps up at month 23 -> 24 (30.49% -> 54.44%) and then plateaus at 54-57%. It does not peak and decline. |
-| 3a | "Billing delays (> 15 days) ... key predictor" | **Confirmed** | The strongest feature on every measure: r = 0.567; standardized LR coefficient 1.96 (rank 1); churn 9.78% at day 15 vs 57.50% at day 16. It is a sharp step at one value, not an "emerging" pattern. |
-| 3b | "5-10 support calls ... key predictor" | **Confirmed** | r = 0.308; LR coefficient 1.06 (rank 3). Churn is 31.65% at 4 calls vs 60.10% at 5; 25.08% for 0-4 calls vs 61.19% for 5-10. |
-| 4a | "tenure > 20 months" (high-risk profile) | **Confirmed** | n = 11,460, churn 54.41% vs 29.89% for <= 20 months. The sharper boundary is >= 24 (55.97% vs 29.79%). |
-| 4b | "engagement scores as low as 56.15" | **Unsupported** | The data has no engagement column and no formula was recorded. No proxy was built (see section 7). |
-| 4c | "service usage rate of 8.35" | **Unsupported** | `ServiceUsageRate` is an integer from 1 to 30. Its mean is 15.09 overall, 14.14 among churners and 14.72 among churners with `Tenure > 20`. No pre-specified aggregate gives 8.35, and subgroups were not searched for one. |
-| 5a | "Flagging threshold: billing delay > 10 days" | **Unsupported** | Nothing changes at day 10: 0-10 days churn at 9.78%, 11-15 days at 9.50%. The 11-15 day band adds 2,053 flags, 1,858 of them false positives. |
-| 5b | "Flagging threshold: usage rate < 20%" | **Confirmed** | `ServiceUsageRate < 6` (< 20% of 30) sits exactly on the usage step (5 -> 6: 60.67% -> 44.23%). Reading it as `<= 6` (20% inclusive) adds the 511 customers at exactly 6, who are already past the step (44.23% churn). |
+| 1 | "Churn risk peaking at 54% among mid-tenure users" | **Nuanced** | 54% is real (`Tenure > 20`: 54.41%; month 24: 54.44%), but churn steps up at month 23 -> 24 (30.49% -> 54.44%) and then plateaus at 54-57%. It does not peak and decline. |
+| 2a | "Billing delays (> 15 days) ... key predictor" | **Confirmed** | The largest correlation (r = 0.567), standardized LR coefficient (1.96) and churn step of any numeric feature: churn is 9.78% at day 15 vs 57.50% at day 16. It is a sharp step at one value, not an "emerging" pattern. |
+| 2b | "5-10 support calls ... key predictor" | **Confirmed** | r = 0.308; LR coefficient 1.06, second among the numeric features. Churn is 31.65% at 4 calls vs 60.10% at 5; 25.08% for 0-4 calls vs 61.19% for 5-10. |
+| 3 | "tenure > 20 months" (high-risk profile) | **Confirmed** | n = 11,460, churn 54.41% vs 29.89% for <= 20 months. The sharper boundary is >= 24 (55.97% vs 29.79%). |
+| 4a | "Flagging threshold: billing delay > 10 days" | **Unsupported** | Nothing changes at day 10: 0-10 days churn at 9.78%, 11-15 days at 9.50%. The 11-15 day band adds 2,053 flags, 1,858 of them false positives. |
+| 4b | "Flagging threshold: usage rate < 20%" | **Confirmed** | `ServiceUsageRate < 6` (< 20% of 30) sits exactly on the usage step (5 -> 6: 60.67% -> 44.23%). Reading it as `<= 6` (20% inclusive) adds the 511 customers at exactly 6, who are already past the step (44.23% churn). |
 
-## 3. Claim 2: tenure "peak" versus step
+## 3. Claim 1: tenure "peak" versus step
 
 Churn by tenure month around the boundary (from `sql/cohort_and_risk_queries.sql`, block
 `tenure_cliff_window`):
@@ -66,18 +61,21 @@ The same data under every binning tested (`audit/tenure_binnings.csv`):
 - **The 12-month 13-24 band hides the step:** it mixes 11 low-churn months with month 24 and
   averages to 30.46%.
 
-## 4. Claim 3: predictors, step cliffs and interactions
+## 4. Claim 2: predictors, step cliffs and interactions
 
 ### 4.1 Univariate and linear evidence
 
-| Feature | Pearson r with churn | Standardized LR coefficient (mean +/- sd over 5 folds) | Rank |
+| Feature | Pearson r with churn | LR coefficient (mean +/- sd over 5 folds) | Rank among the 7 numeric features |
 |---|---:|---:|---:|
 | `BillingDelay` | 0.5668 | 1.9599 +/- 0.0190 | 1 |
-| `Sex` = Male | -0.1539 | -1.1121 +/- 0.0193 | 2 |
-| `SupportCalls` | 0.3082 | 1.0558 +/- 0.0101 | 3 |
-| `Tenure` | 0.1960 | 0.5897 +/- 0.0130 | 4 |
-| `ServiceUsageRate` | -0.1026 | -0.5197 +/- 0.0104 | 5 |
-| `RecentActivity` | -0.0028 | -0.0136 +/- 0.0072 | 11 of 12 |
+| `SupportCalls` | 0.3082 | 1.0558 +/- 0.0101 | 2 |
+| `Tenure` | 0.1960 | 0.5897 +/- 0.0130 | 3 |
+| `ServiceUsageRate` | -0.1026 | -0.5197 +/- 0.0104 | 4 |
+| `RecentActivity` | -0.0028 | -0.0136 +/- 0.0072 | 7 |
+| `Sex` = Male | -0.1539 | -1.1121 +/- 0.0193 | Not ranked: 0/1 switch |
+
+Numeric coefficients are per 1 SD. The `Sex` coefficient is per 0 -> 1 switch, so the two scales
+are not directly comparable.
 
 5-fold StratifiedKFold (shuffled, seed 42). Scaling is fitted inside the pipeline, so no
 fold's test rows leak into its scaler.
@@ -92,9 +90,10 @@ fold's test rows leak into its scaler.
 **Why the AUC is high.** Five 0/1 flags beat the full linear model because churn here is
 generated by step functions. The AUC measures how well a model recovers those synthetic
 boundaries; it is not an estimate of production accuracy on real customers. The cliff
-locations were also read off the full dataset, so threshold selection sits outside the
-cross-validation loop. That optimism is small (thousands of rows sit on each side of every boundary), but
-the flag-model AUCs are not strictly out-of-sample.
+locations were first read off the full dataset. Picking them again from each training fold alone
+gives the same cut points in all 5 folds (`audit/lr_cut_points.csv`), so they are not an artefact
+of overfitting. The choice of which features to flag was still made on the full dataset, so the
+flag-model AUCs are not strictly out-of-sample.
 
 ### 4.2 Step cliffs (`audit/largest_steps.csv`)
 
@@ -150,7 +149,7 @@ Crossing delay band x support band (0-4 / 5-10) x usage (< 6 / >= 6) x tenure (1
   (7 at 0%, 4 at 100%).
 - Either way the all-or-nothing cells hold **10,812 rows (67.18%)**.
 
-## 5. Claim 5: threshold evaluation
+## 5. Claim 4: threshold evaluation
 
 All rules evaluated against `Churn` on all 16,093 rows (`threshold_summary.csv`).
 Spend is in currency units.
@@ -185,8 +184,9 @@ Spend is in currency units.
 
 ## 6. Operational risk rubric
 
-Tiers are checked top-down and each customer lands in exactly one. They use only the
-pre-specified cliffs, never `Sex`, and no cut point is fitted to the data.
+Tiers are checked top-down and each customer lands in exactly one. They reuse the step cut points
+found in section 4.2 and never use `Sex`. Those cut points were read off this dataset, so on new
+data they should be checked again before use.
 
 | Tier | Rule | Customers (%) | Churn % | Spend (% of total) | Churned spend (% of all churned spend) | Action |
 |---|---|---:|---:|---:|---:|---|
@@ -221,19 +221,15 @@ Inside each tier (`audit/tier_subsegments.csv`):
 
 - **No engagement composite.** `RecentActivity`, the only other candidate input, has no
   documented direction (days since last activity, or active days in the last 30?). Its
-  correlation with churn is -0.0028 and its band churn rates stay between 46.62% and 48.10%.
-  Any index built on it would be a guess, and tuning one to land on 56.15 would be
-  back-fitting.
+  correlation with churn is -0.0028. Any index built on it would be a guess.
 - **Usage uses only `usage_pct`:** `ServiceUsageRate / 30 * 100` (mean 50.31), as a
   rescaling of the raw column.
-- **No subgroup search for 8.35 or 56.15.** Searching subgroups until a number matches is
-  p-hacking. Both stay Unsupported.
 
 ## 8. Other findings
 
 - **Sex gap:** Female 54.54% (n = 8,587) vs Male 39.13% (n = 7,506). `Sex_Male` has the
-  second-largest LR coefficient. Sex is a protected attribute, so it is reported but kept
-  out of the rubric.
+  largest LR coefficient of the categorical features. Sex is a protected attribute, so it is
+  reported but kept out of the rubric.
 - **Contract:** Monthly 51.23%, Annual 46.73%, Quarterly 44.03%. Plan type barely matters
   (46.26%-47.91%).
 - **Age:** 18-45 sits at 43.90%-44.54%, then 48.66% at 46-55 and 54.02% at 56-65. This is a

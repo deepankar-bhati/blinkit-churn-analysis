@@ -55,7 +55,8 @@ def validate_raw(df: pd.DataFrame) -> None:
 
 
 def load_raw(path: Path = cfg.RAW_CSV) -> pd.DataFrame:
-    _check(path.exists(), f"Raw file not found: {path}. Place SSDataset.csv in data/raw/.")
+    _check(path.exists(), f"Raw file not found: {path}. It is not included in this repo: "
+                          "see 'Run it' in README.md.")
     digest = sha256_file(path)
     _check(digest == cfg.EXPECTED_SHA256, f"SHA-256 mismatch: got {digest}")
     df = pd.read_csv(path)
@@ -327,7 +328,7 @@ def risk_tier_summary(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-# Pre-specified sub-segments of each tier, all built from the same cliffs as the tiers.
+# Sub-segments of each tier, all built from the same step cut points as the tiers.
 TIER_SUBSEGMENTS = [
     ("Critical", "Tenure >= 24", "Tenure >= 24"),
     ("Critical", "Tenure <= 23", "Tenure <= 23"),

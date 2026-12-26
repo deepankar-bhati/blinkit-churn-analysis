@@ -2,7 +2,8 @@
 
 I took part in **IIT Guwahati Strategy Storm 2025** (Dec 2025 - Jan 2026), and this project is
 my analysis of its Round 2 case on Blinkit customer retention. It answers two questions: which
-customers are at risk, and which flagging rule finds them with the least wasted outreach.
+customers are at risk, and how to flag them with less wasted outreach than a simple 10-day
+billing-delay rule.
 
 It uses a Python and DuckDB SQL pipeline, a pytest suite that ties the headline figures to
 code, and a three-page Power BI dashboard on a star schema.
@@ -10,7 +11,7 @@ code, and a three-page Power BI dashboard on a star schema.
 > **About the data:** the competition organisers gave this dataset to participants for the
 > Round 2 case. It has 16,093 customer records and is synthetic: churn jumps at exact cut-offs,
 > and some segments churn at exactly 0% or 100%. Spend has no stated currency, so it is reported
-> in currency units.
+> in currency units. Usage is a rate on a 1-30 scale.
 
 ## Key findings
 
@@ -18,9 +19,11 @@ code, and a three-page Power BI dashboard on a star schema.
   16 days, from 31.6% to 60.1% at the 5th support call, and from 30.5% to 54.4% at month 24
   of tenure.
 - **A 10-day billing-delay flag is set too early.** Customers 11-15 days late churn at 9.5%,
-  the same as those 0-10 days late (9.8%). Flagging them adds 1,858 false positives.
+  about the same as those 0-10 days late (9.8%). Flagging them adds 1,858 false positives.
 - **A better rule catches every churner in this dataset with fewer flags.** `delay > 15 days OR usage < 6`
-  has 100% recall and flags 1,612 fewer customers than the same rule with a 10-day cut.
+  has 100% recall and flags 1,612 fewer customers than the same rule with a 10-day cut. It is
+  still a wide net: it flags 69% of customers, and 31% of those flags are false alarms. The risk
+  tiers below decide who gets the expensive outreach.
 - **40% of customers hold 77% of churned spend.** The Critical tier (delay > 15 days and 5+
   support calls) churns at 87.4%.
 
@@ -69,17 +72,18 @@ The data model and page layouts are in [docs/powerbi_spec.md](docs/powerbi_spec.
 | Model | ROC-AUC |
 |---|---:|
 | All 10 raw features | 0.908 |
-| 4 threshold flags | 0.919 |
-| 5 threshold flags | 0.935 |
+| 4 threshold flags: delay > 15, support calls >= 5, usage < 6, tenure >= 24 | 0.919 |
+| 5 threshold flags: the same 4 plus delay > 20 | 0.935 |
 
-Simple flags beat the raw features because churn in this file follows step functions. The
-thresholds were chosen by looking at the full dataset, so the flag scores are slightly
-optimistic. Details are in [docs/model_audit.md](docs/model_audit.md).
+Simple flags beat the raw features here because logistic regression fits one straight-line effect
+per feature, while churn in this file moves in steps. I first chose the thresholds by looking at
+the full dataset. As a check, picking them again from each training fold alone gives the same cut
+points in all 5 folds. Details are in [docs/model_audit.md](docs/model_audit.md).
 
 ## Limitations
 
-- The dataset provided for the case is synthetic. These scores show how well the rules recover the cut-offs
-  built into it, not how they would perform on real customers.
+- The dataset provided for the case is synthetic. These scores show how well the rules recover
+  the cut-offs built into it, not how they would perform on real customers.
 - The dataset is a single snapshot, so nothing here shows that changing a customer's billing
   delay or support experience would prevent churn.
 - Sex is correlated with churn (54.5% female, 39.1% male). It is reported but deliberately
@@ -87,9 +91,15 @@ optimistic. Details are in [docs/model_audit.md](docs/model_audit.md).
 
 ## Run it
 
-Needs Python 3.12 or newer. The raw file is not redistributed here: place it at
-`data/raw/Strategy Storm 2025 - Round 2 dataset - SSDataset.csv`. The build checks its
-SHA-256 before doing anything.
+Needs Python 3.12 or newer, on Windows, macOS or Linux.
+
+The raw file was given to competition participants and is not redistributed here. To rebuild
+everything, place it at `data/raw/Strategy Storm 2025 - Round 2 dataset - SSDataset.csv`. The
+build checks its SHA-256 before doing anything. Without the raw file you can still redraw the
+charts (`make_figures.py`) and run `pytest`: the tests that need it are skipped, and the rest
+check this README against the summary tables in `data/processed/`.
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
@@ -99,6 +109,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe src\run_sql.py
 .\.venv\Scripts\python.exe src\make_figures.py
 .\.venv\Scripts\python.exe -m pytest -v
+```
+
+macOS or Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python src/build_tables.py
+python src/modeling_audit.py
+python src/run_sql.py
+python src/make_figures.py
+python -m pytest -v
 ```
 
 ## Repository layout

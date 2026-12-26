@@ -1,6 +1,8 @@
 """Integrity, checksum-target, export and SQL-parity tests.
 
 Run from the repo root after `python src/build_tables.py`:  pytest -v
+Without the raw competition file (not included in the repo), the tests that need it are skipped
+and the "committed tables" tests still run.
 Tests never print raw rows; failures report counts and rates only.
 """
 
@@ -19,10 +21,15 @@ N_ROWS = 16_093
 N_CHURNED = 7_620
 PCT_TOL = 0.01  # percentage points
 
+NO_RAW = "raw competition file not in data/raw/ (see 'Run it' in README.md)"
+needs_raw = pytest.mark.skipif(not cfg.RAW_CSV.exists(), reason=NO_RAW)
+
 
 # ----------------------------------------------------------------------------- fixtures
 @pytest.fixture(scope="session")
 def raw() -> pd.DataFrame:
+    if not cfg.RAW_CSV.exists():
+        pytest.skip(NO_RAW)
     return pd.read_csv(cfg.RAW_CSV)
 
 
@@ -49,7 +56,46 @@ def churn_pct(frame: pd.DataFrame, mask) -> float:
     return 100 * frame.loc[mask, "Churn"].mean()
 
 
+# ------------------------------------------- committed tables (run without the raw file)
+@pytest.fixture(scope="module")
+def committed() -> dict[str, pd.DataFrame]:
+    return {"rules": pd.read_csv(bt.output_path("threshold_summary")).set_index("rule_id"),
+            "tiers": pd.read_csv(bt.output_path("audit/risk_tier_summary")).set_index("risk_tier"),
+            "steps": pd.read_csv(bt.output_path("audit/largest_steps")).set_index("column"),
+            "matrix": pd.read_csv(bt.output_path("interaction_matrix")),
+            "auc": pd.read_csv(bt.output_path("audit/lr_cv_auc")).set_index("model")}
+
+
+def test_committed_tables_agree_on_totals(committed):
+    rules, tiers, matrix = committed["rules"], committed["tiers"], committed["matrix"]
+    assert (rules[["tp", "fp", "fn", "tn"]].sum(axis=1) == N_ROWS).all()
+    assert (rules["tp"] + rules["fn"] == N_CHURNED).all()
+    for table in (tiers, matrix):
+        assert table["customers"].sum() == N_ROWS and table["churned"].sum() == N_CHURNED
+
+
+def test_readme_figures_match_committed_tables(committed):
+    """Every headline figure in README.md must be derivable from the committed tables."""
+    rules, tiers, steps = committed["rules"], committed["tiers"], committed["steps"]
+    d10, d15 = rules.loc["d10_or_u_lt6"], rules.loc["d_gt15_or_u_lt6"]
+    figures = [f"{steps.loc[c, 'churn_rate_from_pct']:.1f}% to {steps.loc[c, 'churn_rate_to_pct']:.1f}%"
+               for c in ("BillingDelay", "SupportCalls", "Tenure")]
+    figures += [f"{rules.loc['d_11_15', 'fp']:,} false positives",
+                f"flags {d10['flagged'] - d15['flagged']:,} fewer customers",
+                f"flags {d15['flagged_pct']:.0f}% of customers",
+                f"{100 * d15['fp'] / d15['flagged']:.0f}% of those flags are false alarms",
+                f"{tiers.loc['Critical', 'customers_pct']:.0f}% of customers hold "
+                f"{tiers.loc['Critical', 'churned_spend_pct']:.0f}% of churned spend"]
+    figures += [f"| {t['customers']:,} | {t['churn_rate_pct']:.1f}% |" for _, t in tiers.iterrows()]
+    folds = committed["auc"].filter(like="fold_").mean(axis=1)
+    figures += [f"| {folds[m]:.3f} |" for m in modeling_audit.MODELS]
+    readme = " ".join((cfg.ROOT / "README.md").read_text(encoding="utf-8").split())
+    assert [f for f in figures if f not in readme] == []
+    assert d10["recall"] == d15["recall"] == 1
+
+
 # ------------------------------------------------------------------------- raw integrity
+@needs_raw
 def test_raw_sha256():
     assert bt.sha256_file(cfg.RAW_CSV) == cfg.EXPECTED_SHA256
 
@@ -218,11 +264,15 @@ def test_kpi_checksums(tables):
     assert k["At-Risk Churn Recall %"] == 100
 
 
-@pytest.mark.parametrize("name", bt.MAIN_TABLES + ["audit/grid_summary", "audit/risk_tier_summary",
-                                                    "audit/kpi_checksums", "audit/segment_churn",
-                                                    "audit/tenure_binnings", "audit/step_profile"])
+AUDIT_TABLES = ["tenure_binnings", "step_profile", "largest_steps", "grid_cells", "grid_summary",
+                "correlations", "segment_churn", "risk_tier_summary", "tier_subsegments",
+                "kpi_checksums"]
+
+
+@pytest.mark.parametrize("name", bt.MAIN_TABLES + [f"audit/{t}" for t in AUDIT_TABLES])
 def test_exports_match_fresh_build(tables, name):
     """On-disk CSVs must equal a fresh in-memory build (catches stale exports)."""
+    assert set(tables) == set(bt.MAIN_TABLES) | {f"audit/{t}" for t in AUDIT_TABLES}
     on_disk = pd.read_csv(bt.output_path(name))
     pd.testing.assert_frame_equal(on_disk, tables[name].reset_index(drop=True),
                                   check_dtype=False, atol=1e-9)
@@ -260,6 +310,15 @@ def test_sql_delay_11_15_false_positives(sql):
     assert row["flagged_by_gt10_not_gt15"] == 2_053 and row["false_positives"] == 1_858
 
 
+def test_sql_delay_low_band_by_usage(sql, tables):
+    im = tables["interaction_matrix"]
+    py = im.groupby(["delay_band", "usage_group"])[["customers", "churned"]].sum()
+    block = sql["delay_low_band_by_usage"]
+    assert len(block) == 4
+    for _, r in block.iterrows():
+        assert py.loc[(r["delay_band"], r["usage_group"])].tolist() == [r["customers"], r["churned"]]
+
+
 def test_sql_rule_confusion(sql, tables):
     ts = tables["threshold_summary"].set_index("rule_id")
     for _, r in sql["rule_confusion"].iterrows():
@@ -283,6 +342,7 @@ def test_sql_spend_deciles(sql):
     assert d["customers"].sum() == N_ROWS and d["at_risk_customers"].sum() == 11_107
 
 
+@needs_raw
 def test_sql_ntile_matches_spend_decile_column():
     """The fact table's spend_decile (Python) must equal DuckDB's NTILE(10) row for row."""
     con = run_sql.connect()
@@ -304,6 +364,7 @@ def test_sql_retention_list_matches_python(sql, tables):
     assert sql["retention_target_list"]["UserID"].tolist() == top["UserID"].tolist()
 
 
+@needs_raw
 def test_sql_rule_expressions_match_flags():
     """Every config rule's SQL expression must reproduce its Python-built 0/1 flag."""
     con = run_sql.connect()
@@ -317,15 +378,26 @@ def test_sql_rule_expressions_match_flags():
 
 
 # ------------------------------------------------------------------------- model audit
-def test_model_audit_reproduces_exported_auc(df):
-    """Docs cite audit/lr_cv_auc.csv; a fresh CV run must reproduce it to 4 decimals."""
-    auc, _ = modeling_audit.run_audit(df)
+def test_model_audit_reproduces_exports(df):
+    """Docs cite audit/lr_*.csv; a fresh CV run must reproduce them to 4 decimals."""
+    auc, coefs = modeling_audit.run_audit(df)
+    pd.testing.assert_frame_equal(pd.read_csv(cfg.AUDIT_DIR / "lr_coefficients.csv"), coefs,
+                                  check_dtype=False, atol=1e-3)
     exported = pd.read_csv(cfg.AUDIT_DIR / "lr_cv_auc.csv")
     assert auc["model"].tolist() == exported["model"].tolist()
     assert np.allclose(auc["mean_auc"].astype(float), exported["mean_auc"], atol=1e-4)
     by = auc.set_index("model")["mean_auc"]
     full, f4, f5 = (by[m] for m in modeling_audit.MODELS)
     assert f5 > f4 > full > 0.85  # step flags beat the raw linear model
+
+
+def test_flag_cut_points_hold_in_every_fold(df):
+    """Picking the cut points from training rows only must give the ones the flags use."""
+    cuts = modeling_audit.cut_points_by_fold(df)
+    assert len(cuts) == cfg.CV_FOLDS * len(modeling_audit.FLAG_CUTS)
+    assert cuts["same"].all()
+    exported = pd.read_csv(cfg.AUDIT_DIR / "lr_cut_points.csv", dtype={"cut_picked": str, "cut_used": str})
+    pd.testing.assert_frame_equal(exported, cuts, check_dtype=False)
 
 
 # --------------------------------------------------------------------- raw left untouched

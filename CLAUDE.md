@@ -1,14 +1,13 @@
 # CLAUDE.md: Blinkit Churn audit repo
 
 Reproducible, audit-grade analysis of a churn case-competition dataset, plus a Power BI
-report and its guide. Goal: every number in `docs/` traces to code in `src/` and a check in `tests/`.
+report and its guide. Goal: every number in `docs/` traces to code in `src/`, and
+`tests/` checks every exported table.
 
 ## Data provenance (state this precisely, everywhere)
 - File: `data/raw/Strategy Storm 2025 - Round 2 dataset - SSDataset.csv` (16,093 rows x 12 cols).
 - Source: IIT Guwahati Strategy Storm 2025, Round 2 case dataset (Dec 2025 - Jan 2026), given to
   participants by the organisers. That it is synthetic is this project's finding from the data.
-- The repo author took part in the competition (Dec 2025 - Jan 2026). The README and
-  `docs/rule_audit.md` say so in their first sentence: keep it there.
 - Source line for charts and every dashboard page, word for word: `Source: IIT Guwahati Strategy
   Storm 2025, Round 2 case dataset.` Charts add `n = 16,093.`; the dashboard adds `Spend in
   currency units.` Add nothing else to it. The README and the docs lead with the competition and
@@ -24,9 +23,8 @@ report and its guide. Goal: every number in `docs/` traces to code in `src/` and
    printing DataFrames). Inspect only through scripts that print hashes, schemas, aggregates.
 2. **Never modify anything in `data/raw/`.** The SHA-256 below must always verify.
 3. **No p-hacking:** never fabricate, drop or resample rows, and never back-fit formula weights
-   or search subgroups to reproduce the initial figures (`56.15` engagement score, `8.35`
-   usage rate). The values computed in this repo are the correct ones; unsupported claims
-   stay labelled Unsupported.
+   or search subgroups to reach a figure. The values computed in this repo are the correct ones;
+   unsupported claims stay labelled Unsupported.
 4. Thresholds and bands live only in `src/config.py`; no hard-coded cut points elsewhere
    (SQL mirrors config and is checked by parity tests).
 5. Never commit or push: the user commits manually. Do not add or edit `.pbip` files.
@@ -36,7 +34,7 @@ report and its guide. Goal: every number in `docs/` traces to code in `src/` and
 ```
 src/config.py           paths, SHA-256, thresholds, bands, rule definitions
 src/build_tables.py     integrity checks -> derived columns -> data/processed/*.csv
-src/modeling_audit.py   5-fold stratified logistic regression audit -> audit/lr_*.csv, docs/model_audit.md
+src/modeling_audit.py   5-fold logistic regression audit + cut-point check -> audit/lr_*.csv, docs/model_audit.md
 src/run_sql.py          runs named blocks of sql/cohort_and_risk_queries.sql via duckdb
 src/make_figures.py     docs/figures/*.png from processed tables
 tests/test_pipeline.py  integrity, checksum-target, export and SQL-parity tests

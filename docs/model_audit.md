@@ -17,34 +17,51 @@
 
 Numeric features are standardized inside each fold, so coefficients (and `odds_ratio`) are
 per 1 SD. Categorical dummies are unscaled 0/1 against the baseline level (Female, Basic,
-Monthly), so theirs are per 0 -> 1 switch.
+Monthly), so theirs are per 0 -> 1 switch. The two scales are not directly comparable, so
+`rank_within_scale` ranks each group on its own.
 
-| feature | coef_mean | coef_sd_across_folds | odds_ratio | abs_rank |
-|---|---|---|---|---|
-| BillingDelay | 1.9599 | 0.019 | 7.0989 | 1 |
-| Sex_Male | -1.1121 | 0.0193 | 0.3289 | 2 |
-| SupportCalls | 1.0558 | 0.0101 | 2.8744 | 3 |
-| Tenure | 0.5897 | 0.013 | 1.8035 | 4 |
-| ServiceUsageRate | -0.5197 | 0.0104 | 0.5947 | 5 |
-| AgreementDuration_Quarterly | -0.4672 | 0.0275 | 0.6267 | 6 |
-| CustomerAge | 0.2942 | 0.0151 | 1.342 | 7 |
-| TotalExpenditure | -0.2827 | 0.0154 | 0.7537 | 8 |
-| AgreementDuration_Annual | -0.261 | 0.0313 | 0.7703 | 9 |
-| PlanType_Premium | -0.1264 | 0.0323 | 0.8812 | 10 |
-| RecentActivity | -0.0136 | 0.0072 | 0.9865 | 11 |
-| PlanType_Standard | -0.0079 | 0.0403 | 0.9921 | 12 |
+| feature | scale | coef_mean | coef_sd_across_folds | odds_ratio | rank_within_scale |
+|---|---|---|---|---|---|
+| BillingDelay | per 1 SD | 1.9599 | 0.019 | 7.0989 | 1 |
+| Sex_Male | 0 -> 1 | -1.1121 | 0.0193 | 0.3289 | 1 |
+| SupportCalls | per 1 SD | 1.0558 | 0.0101 | 2.8744 | 2 |
+| Tenure | per 1 SD | 0.5897 | 0.013 | 1.8035 | 3 |
+| ServiceUsageRate | per 1 SD | -0.5197 | 0.0104 | 0.5947 | 4 |
+| AgreementDuration_Quarterly | 0 -> 1 | -0.4672 | 0.0275 | 0.6267 | 2 |
+| CustomerAge | per 1 SD | 0.2942 | 0.0151 | 1.342 | 5 |
+| TotalExpenditure | per 1 SD | -0.2827 | 0.0154 | 0.7537 | 6 |
+| AgreementDuration_Annual | 0 -> 1 | -0.261 | 0.0313 | 0.7703 | 3 |
+| PlanType_Premium | 0 -> 1 | -0.1264 | 0.0323 | 0.8812 | 4 |
+| RecentActivity | per 1 SD | -0.0136 | 0.0072 | 0.9865 | 7 |
+| PlanType_Standard | 0 -> 1 | -0.0079 | 0.0403 | 0.9921 | 5 |
 
 ## Coefficients: flags-5 model
 
 The 0/1 flags are also standardized inside each fold, so coefficients are per 1 SD of the flag.
 
-| feature | coef_mean | coef_sd_across_folds | odds_ratio | abs_rank |
+| feature | scale | coef_mean | coef_sd_across_folds | odds_ratio | rank_within_scale |
+|---|---|---|---|---|---|
+| rule_d_gt15 | per 1 SD | 1.6112 | 0.007 | 5.0087 | 1 |
+| rule_s_ge5 | per 1 SD | 1.2166 | 0.0167 | 3.3756 | 2 |
+| rule_u_lt6 | per 1 SD | 0.9645 | 0.0229 | 2.6234 | 3 |
+| rule_d_gt20 | per 1 SD | 0.8139 | 0.02 | 2.2566 | 4 |
+| rule_t_ge24 | per 1 SD | 0.7877 | 0.0228 | 2.1982 | 5 |
+
+## Are the flag cut points overfitted?
+
+The cut points were first read off the full dataset. This table picks them again from each
+training fold alone, taking the strongest churn steps by |z|. Each value is the first one after
+the step, so a `BillingDelay` of 16 means the flag `delay > 15`.
+
+| fold | BillingDelay | SupportCalls | ServiceUsageRate | Tenure |
 |---|---|---|---|---|
-| rule_d_gt15 | 1.6112 | 0.007 | 5.0087 | 1 |
-| rule_s_ge5 | 1.2166 | 0.0167 | 3.3756 | 2 |
-| rule_u_lt6 | 0.9645 | 0.0229 | 2.6234 | 3 |
-| rule_d_gt20 | 0.8139 | 0.02 | 2.2566 | 4 |
-| rule_t_ge24 | 0.7877 | 0.0228 | 2.1982 | 5 |
+| 1 | 16 and 21 | 5 | 6 | 24 |
+| 2 | 16 and 21 | 5 | 6 | 24 |
+| 3 | 16 and 21 | 5 | 6 | 24 |
+| 4 | 16 and 21 | 5 | 6 | 24 |
+| 5 | 16 and 21 | 5 | 6 | 24 |
+
+They match the cut points used in the flags in 5 of 5 folds.
 
 ## Why the AUC is high, and what it does not mean
 
@@ -57,11 +74,10 @@ The 0/1 flags are also standardized inside each fold, so coefficients are per 1 
   usage 5->6, tenure 23->24, plus delay 20->21), with whole cells at exactly 0% or 100% churn.
   High AUC here measures how well a model recovers those synthetic boundaries, not how well
   it would predict churn for a real quick-commerce customer base.
-- `Sex_Male` has the second-largest coefficient in the full model. Sex is a protected
+- `Sex_Male` has the largest coefficient of the categorical features. Sex is a protected
   attribute: it is reported for transparency but deliberately excluded from the risk rubric.
 - Real behavioural data has no clean cliffs, so these AUCs should not be quoted as expected
   production performance.
-- Caveat on the flag models: the cliff locations were identified by inspecting the full
-  dataset, so threshold selection is not inside the cross-validation loop. With thousands of
-  rows on each side of every boundary the resulting optimism is small, but the flag-model
-  AUCs are not strictly out-of-sample.
+- Caveat on the flag models: which features to flag, and how many steps to use, was decided
+  after looking at the full dataset. The cut points themselves are stable across folds (table
+  above), so this is unlikely to change the AUCs much, but they are not strictly out-of-sample.
