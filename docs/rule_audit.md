@@ -111,8 +111,8 @@ flag-model AUCs are not strictly out-of-sample.
 - **Four sharp cliffs:** delay 15 -> 16, support 4 -> 5, usage 5 -> 6 and tenure 23 -> 24.
 - **A clear second delay step at 20 -> 21:** 60.74% -> 79.78%, z = 7.48.
 - **Smaller steps worth noting:** support 3 -> 4 (z = 4.62) and usage 2 -> 3 (z = -3.85).
-- **Age and `RecentActivity` are noise:** with 29-47 adjacent comparisons per column, |z|
-  near 2-3 is what noise produces.
+- **No cliff in `CustomerAge` or `RecentActivity`:** with 29-47 adjacent comparisons per column,
+  |z| near 2-3 is what noise produces. Age does rise gradually across bands (section 8).
 - **Row density jumps at the same boundaries:** delay 409 -> 593 at day 16 and 568 -> 712
   at day 21; support 1,305 -> 1,679 at 5 calls; usage 600 -> 511 at 6; tenure 223 -> 270 at
   month 24. Real behavioural data rarely moves row counts and churn rates at the same
