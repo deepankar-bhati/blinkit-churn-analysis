@@ -41,6 +41,10 @@ The full test of the initial 10-day rule and the other starting assumptions is i
 | Watch | Delay 11-15 days | 1,612 | 0.0% | Automated payment reminder |
 | Low | Everyone else | 3,374 | 0.0% | Business as usual |
 
+Watch and Low show 0.0% because every churner in this dataset is either more than 15 days late or
+below 6 on usage, so Critical and High already hold them all. The 9.5% of 11-15 day customers who
+churn are in High for that reason.
+
 ![Precision and recall of each flagging rule](docs/figures/threshold_pr_tradeoff.png)
 
 ## Power BI dashboard
@@ -67,7 +71,8 @@ The data model and page layouts are in [docs/powerbi_spec.md](docs/powerbi_spec.
 
 ## Model check
 
-5-fold cross-validated logistic regression, mean ROC-AUC:
+5-fold cross-validated logistic regression, mean ROC-AUC. Shuffled folds are safe here, because
+each customer is one row and the data has no dates.
 
 | Model | ROC-AUC |
 |---|---:|

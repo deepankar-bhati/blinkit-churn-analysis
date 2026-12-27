@@ -1,7 +1,7 @@
 """Logistic-regression baseline audit with 5-fold stratified cross-validation.
 
 Models (all: StandardScaler fitted inside the Pipeline, so each fold's scaling uses only its
-training rows; default L2 penalty, C = 1.0):
+training rows; default L2 penalty, alpha = 1.0, which older scikit-learn versions call C = 1.0):
   full     7 numeric features (standardized) + 3 categoricals (one-hot, first level dropped)
   flags-4  4 binary cliff flags: delay > 15, support >= 5, usage < 6, tenure >= 24
   flags-5  flags-4 + delay > 20
